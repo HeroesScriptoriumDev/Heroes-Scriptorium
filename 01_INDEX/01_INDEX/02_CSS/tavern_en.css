@@ -1114,3 +1114,204 @@ body.mode-dm-home {
   color: #9a8a72;
   font-style: italic;
 }
+
+#forge,
+.forge,
+#forge button,
+#forge label,
+#forge input,
+#forge textarea {
+  background: #19130e;
+  color: #f2e4c9;
+  border: 1px solid #735531;
+  border-radius: 4px;
+  font: 16px/1.45 Georgia, serif;
+  padding: 10px 15px;
+}
+
+#forge {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(1150px, 96vw);
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 80px #000;
+  background: radial-gradient(ellipse at top, #251c12, #100e0a 65%);
+  overflow-wrap: anywhere;
+}
+
+#forge::backdrop {
+  background: #070503ca;
+}
+
+#forge header,
+#forge h2,
+#forge legend,
+#forge small {
+  font-family: Cinzel, Georgia, serif;
+  color: #efd39f;
+}
+
+#forge header {
+  padding: 20px 54px 20px 24px;
+  border-bottom: 1px solid #62492a;
+  letter-spacing: 1px;
+}
+
+#forge dismiss {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  background: transparent;
+  border: none;
+  font-size: 23px;
+}
+
+#forge .workbench {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 265px;
+}
+
+#forge :is(form, aside, .chapters, .invite) {
+  padding: 24px;
+  min-width: 0;
+}
+
+#forge :is(aside, .chapters) {
+  background: #100e0aac;
+  padding: 16px;
+  border: 1px solid #3e301f;
+}
+
+#forge .chapters button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 6px;
+  padding: 12px 8px;
+}
+
+#forge :is(button, label),
+.forge {
+  cursor: pointer;
+}
+
+#forge :is(.primary, [aria-current="step"]),
+.forge {
+  background: linear-gradient(#7d2b1c, #46140e);
+  border-color: #b38242;
+}
+
+#new-party {
+  width: 100%;
+  margin: 10px 0;
+}
+
+#forge :is(button, label):hover,
+.forge:hover {
+  border-color: #f5ce82;
+  color: white;
+}
+
+#forge h2 {
+  margin: 6px 0 20px;
+  outline: none;
+  font-size: 24px;
+}
+
+#forge fieldset {
+  border: 0;
+  border-top: 1px solid #503b23;
+  margin: 0 0 20px;
+  padding: 10px 0 0;
+  min-width: 0;
+}
+#forge legend {
+  padding-right: 12px;
+}
+#forge label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 6px 6px 0;
+}
+#forge label:has(:checked) {
+  border-color: #d89e42;
+  background: #352611;
+}
+#forge input {
+  accent-color: #e6ae53;
+}
+#forge input:not([type="radio"], [type="checkbox"]),
+#forge textarea {
+  width: 100%;
+  background: #0e0c09;
+  resize: vertical;
+  box-sizing: border-box;
+}
+#forge footer,
+#forge .quest {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 12px 0;
+}
+#forge article,
+#forge hr {
+  border: 0;
+  border-top: 1px solid #60472c;
+  padding: 14px 0;
+}
+#forge article button {
+  float: right;
+}
+#forge p {
+  margin: 9px 0;
+  white-space: pre-wrap;
+}
+#forge b {
+  color: #c8a76e;
+  font-weight: normal;
+}
+#forge .landscape {
+  background: radial-gradient(ellipse at bottom, #ae6d35, #371e19 55%, #130e10);
+  font-size: 32px;
+  text-align: center;
+  line-height: 3;
+  margin: 14px 0;
+  border: 1px solid #68502e;
+}
+#forge #problem {
+  color: #ffb58d;
+}
+#forge:has(.invite) {
+  width: min(94vw, 450px);
+  text-align: center;
+}
+#forge .invite input {
+  text-align: center;
+  font: bold 23px monospace;
+  letter-spacing: 2px;
+  color: #ffda84;
+}
+@media (max-width: 900px) {
+  #forge .workbench {
+    display: block;
+  }
+  #forge .chapters {
+    display: flex;
+    overflow: auto;
+    padding: 8px;
+  }
+  #forge .chapters button {
+    white-space: nowrap;
+    width: auto;
+    margin: 0 4px;
+  }
+  #forge form {
+    padding: 16px;
+  }
+}
