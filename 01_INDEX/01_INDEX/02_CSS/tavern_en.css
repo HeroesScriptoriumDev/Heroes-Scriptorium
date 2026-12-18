@@ -320,12 +320,14 @@ body.mode-dm-home {
   line-height: 1.4;
 }
 
+.node-description,
 .node-desc {
   font-family: var(--font-body);
-  font-size: 11px;
-  color: var(--text-secondary);
+  font-size: 13px;
+  color: var(--text-white);
   margin: 0;
-  line-height: 1.4;
+  line-height: 1.5;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
 .node-top-left     { top:   0px; left:  60px; }
