@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Communications &amp; Mail | Heroes Scriptorium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../02_CSS/messages_en.css">
+  <script defer src="../03_JS/presence.js"></script>
+  <script defer src="../03_JS/messages_en.js"></script>
+</head>
+<body>
+<header class="masthead">
+  <a class="brand" href="tavern_en.html"><span class="crest" aria-hidden="true">✦</span><span>Heroes Scriptorium<small>Communications &amp; Mail</small></span></a>
+  <div class="header-actions">
+    <div class="presence-control">
+      <button id="statusPill" aria-expanded="false" aria-controls="statusDropdown"><span id="bottomStatusDot" class="status-dot offline"></span><span id="bottomStatusText">Offline</span> ▾</button>
+      <div id="statusDropdown" class="status-menu">
+        <button class="status-option" data-status="online">Online</button><button class="status-option" data-status="away">Away</button>
+        <button class="status-option" data-status="busy">Busy</button><button class="status-option" data-status="invisible">Invisible</button>
+      </div>
+    </div>
+    <button id="desktopDetailsToggle" aria-expanded="true" aria-controls="detailsPane">Details</button><a class="control" href="tavern_en.html">Return to Tavern</a>
+  </div>
+</header>
+<div id="notice" role="status" hidden></div>
+<div class="mobile-tools"><button id="navToggle" aria-expanded="false" aria-controls="navigation">☰ Sections</button><button id="listToggle" aria-controls="listPane">Conversations</button><button id="detailsToggle" aria-expanded="false" aria-controls="detailsPane">Details</button></div>
+<main class="command" id="command">
+  <nav class="navigation pane" id="navigation" aria-label="Communications sections">
+    <button id="newMessage" class="primary new-message">＋ New message</button>
+    <div class="nav-label">Correspondence</div>
+    <button class="nav-item active" data-view="inbox" aria-current="page"><span>✉</span> Inbox <span class="count" id="inboxCount"></span></button>
+    <button class="nav-item" data-view="direct"><span>◇</span> Direct messages</button>
+    <button class="nav-item" data-view="group"><span>♟</span> Group messages</button>
+    <button class="nav-item" data-view="pinned"><span>☆</span> Pinned</button>
+    <button class="nav-item" data-view="archived"><span>▣</span> Archived</button>
+    <div class="nav-label">Campaigns</div>
+    <div id="campaignNav"></div>
+    <button class="nav-item" data-view="announcements"><span>♜</span> Announcements</button>
+    <button class="nav-item" data-view="invitations"><span>✉</span> Invitations</button>
+    <button class="nav-item" data-view="applications"><span>☷</span> Applications</button>
+    <div class="nav-label">Social</div>
+    <button class="nav-item" data-view="friends"><span>♙</span> Friends <span id="friendCount" class="count"></span></button>
+    <button class="nav-item" data-view="requests"><span>＋</span> Friend requests <span id="requestCount" class="count"></span></button>
+    <button class="nav-item" data-view="discover"><span>⌕</span> Find adventurers</button>
+    <div class="nav-bottom"><button class="nav-item" data-view="notifications"><span>♢</span> Notifications</button><button class="nav-item" data-view="resources"><span>▤</span> Shared resources</button></div>
+  </nav>
+  <section class="pane list-pane" id="listPane" aria-label="Conversation list">
+    <div class="pane-head"><div><h1 id="listTitle">Inbox</h1><p id="listSubtitle">Your correspondence</p></div><button id="refresh" class="icon-button" title="Refresh" aria-label="Refresh">↻</button></div>
+    <div class="list-tools"><label class="sr-only" for="listSearch">Search list</label><input id="listSearch" type="search" placeholder="Search conversations…"><div id="threadFilters" class="segments"><button data-filter="all" class="active">All</button><button data-filter="unread">Unread</button><button data-filter="pinned">Pinned</button></div><label id="roleField" hidden>Role<select id="roleFilter"><option value="">All roles</option><option value="player">Player</option><option value="dm">Dungeon Master</option></select></label></div>
+    <div id="items" class="items" aria-live="polite"></div>
+  </section>
+  <section class="pane workspace" id="workspace" aria-label="Message workspace">
+    <div id="emptyPanel" class="empty-panel"><div class="seal">✉</div><h2>Your correspondence</h2><p>Select a conversation or start a new message.</p><button id="emptyCompose" class="primary">New message</button></div>
+    <section id="conversation" class="conversation" hidden>
+      <header class="conversation-head"><div><h2 id="threadTitle"></h2><p id="threadSub"></p></div><div class="actions"><button id="pinThread" aria-label="Pin conversation">☆ Pin</button><button id="archiveThread">Archive</button></div></header>
+      <div id="messageHistory" class="history" role="log" aria-label="Messages" aria-live="polite"></div>
+      <form id="replyForm" class="composer"><label class="sr-only" for="reply">Write a message</label><textarea id="reply" rows="3" placeholder="Write a message…" required></textarea><div class="compose-footer"><small>Ctrl / ⌘ + Enter to send</small><button class="primary" id="sendReply" type="submit">Send message</button></div></form>
+    </section>
+    <section id="composePanel" class="compose-panel" hidden>
+      <header class="conversation-head"><div><h2>New correspondence</h2><p>Send a private or group message.</p></div><button id="cancelCompose">Cancel</button></header>
+      <form id="newForm" class="new-form">
+        <label for="recipientSearch">Recipients</label><div id="recipients" class="chips"></div>
+        <input id="recipientSearch" autocomplete="off" type="search" placeholder="Search by username or display name…">
+        <div id="recipientResults" class="recipient-results"></div>
+        <label id="groupField" hidden>Group name<input id="groupName" maxlength="100" placeholder="Name your group"></label>
+        <label for="newContent">Message</label><textarea id="newContent" rows="8" required placeholder="Your message…"></textarea>
+        <button class="primary" id="sendNew" type="submit" disabled>Send message</button>
+      </form>
+    </section>
+    <section id="featurePanel" class="empty-panel" hidden><div class="seal">♜</div><h2 id="featureTitle"></h2><p id="featureDescription"></p><span class="pending">Backend integration required</span></section>
+    <section id="socialPanel" class="empty-panel" hidden><div class="seal">♙</div><h2 id="socialTitle">Your allies</h2><p id="socialDescription">Choose an adventurer to view their profile or start a conversation.</p></section>
+  </section>
+  <aside class="pane details-pane" id="detailsPane" aria-label="Conversation details">
+    <div class="pane-head"><h2>Details</h2><button id="closeDetails" class="icon-button" aria-label="Hide details">×</button></div>
+    <div class="detail-body"><div id="detailIdentity" class="identity"><div class="avatar large">✦</div><h3>Communications</h3><p>Select a conversation.</p></div>
+    <section class="detail-section"><h3>Conversation tools</h3><p id="detailTools">Pin or archive a selected conversation.</p><small>Pins and archives are saved on this device.</small></section>
+    <section class="detail-section"><h3>Campaign members</h3><p>Roster integration required.</p></section>
+    <section class="detail-section"><h3>Pinned messages</h3><p>Message-level pinning requires backend support.</p></section>
+    <section class="detail-section"><h3>Shared resources</h3><p>File sharing requires backend support.</p></section>
+    <section class="detail-section"><h3>Online allies</h3><div id="onlineAllies"></div></section></div>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
