@@ -1130,21 +1130,28 @@ body.mode-dm-home {
 }
 
 #forge {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  padding: 0;
-  width: min(1150px, 96vw);
-  max-height: 94dvh;
-  overflow: auto;
-  overscroll-behavior: contain;
-  box-shadow: 0 18px 80px #000;
-  background: radial-gradient(ellipse at top, #251c12, #100e0a 65%);
-  overflow-wrap: anywhere;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    padding: 0;
+
+    width: 96vw;
+    height: 94dvh;
+    max-width: none;
+    max-height: none;
+
+    background: var(--bg-void);
+    border: 2px solid var(--gold-mid);
+    border-radius: var(--radius-card);
+    box-shadow: 0 18px 80px #000;
+
+    overflow: hidden;
+    overscroll-behavior: contain;
 }
 
 #forge::backdrop {
-  background: #070503ca;
+    background: rgba(7, 5, 3, 0.85);
+    backdrop-filter: blur(5px);
 }
 
 #forge header,
@@ -1314,4 +1321,44 @@ body.mode-dm-home {
   #forge form {
     padding: 16px;
   }
+}
+
+#campaign-creator {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+#forge #close-forge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--crimson);
+    color: var(--gold-text);
+    border: 1px solid var(--gold-mid);
+    border-radius: var(--radius-btn);
+
+    font-size: 24px;
+    cursor: pointer;
+}
+
+#forge #close-forge:hover {
+    background: var(--crimson-bright);
+    color: var(--text-white);
+    box-shadow: var(--shadow-gold);
+}
+
+body:has(#forge[open]) {
+    overflow: hidden;
 }
