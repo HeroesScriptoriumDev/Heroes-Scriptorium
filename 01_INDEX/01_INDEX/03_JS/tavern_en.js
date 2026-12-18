@@ -1,8 +1,3 @@
-/**
- * tavern_en.js — Heroes Scriptorium Tavern Home
- * API-driven with mock fallback. Replace API.BASE_URL when backend is ready.
- */
-
 'use strict';
 
 // ── Config ────────────────────────────────────────────────────────────────
@@ -561,3 +556,35 @@ async function quitCampaign(campaignId) {
     alert('Something went wrong.');
   }
 }
+
+function openCampaignCreator() {
+    const forge = document.getElementById('forge');
+
+    if (forge && !forge.open) {
+        forge.showModal();
+    }
+}
+
+function closeCampaignCreator() {
+    const forge = document.getElementById('forge');
+
+    if (forge && forge.open) {
+        forge.close();
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const forge = document.getElementById('forge');
+    const openBtn = document.getElementById('new-party');
+    const closeBtn = document.getElementById('close-forge');
+
+    if (!forge || !openBtn || !closeBtn) return;
+
+    openBtn.addEventListener('click', openCampaignCreator);
+    closeBtn.addEventListener('click', closeCampaignCreator);
+
+    forge.addEventListener('close', () => {
+        loadMyCampaigns();
+        loadEnrolledCampaigns();
+    });
+});
