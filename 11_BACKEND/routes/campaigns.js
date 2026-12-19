@@ -5,6 +5,7 @@ const authenticateToken = require('../middleware/authMiddleware');
 
 router.use(require('./campaign-create'));
 router.use(require('./schedule'));
+router.use(require('./tavern-activity'));
 
 // POST /api/campaigns/join
 router.post('/join', authenticateToken, async (req, res) => {
