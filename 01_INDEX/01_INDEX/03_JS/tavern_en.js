@@ -555,13 +555,26 @@ if (campaign.role === 'dm' && campaign.campaign_code) {
   card.appendChild(copyBtn);
 }
 
-      if (campaign.role !== 'dm') {
-        const quitBtn = document.createElement('button');
-        quitBtn.className = 'quit-campaign-btn';
-        quitBtn.textContent = 'Leave';
-        quitBtn.onclick = () => quitCampaign(campaign.id);
-        card.appendChild(quitBtn);
-      }
+      const actionBtn = document.createElement('button');
+
+actionBtn.type = 'button';
+actionBtn.className = 'quit-campaign-btn';
+
+if (campaign.role === 'dm') {
+  actionBtn.textContent = 'End Campaign';
+
+  actionBtn.onclick = () => endCampaign(
+    campaign.id,
+    campaign.campaign_name
+  );
+
+} else {
+  actionBtn.textContent = 'Leave Campaign';
+
+  actionBtn.onclick = () => quitCampaign(campaign.id);
+}
+
+card.appendChild(actionBtn);
 
       listEl.appendChild(card);
     });
@@ -590,6 +603,47 @@ async function quitCampaign(campaignId) {
   } catch (err) {
     console.error(err);
     alert('Something went wrong.');
+  }
+}
+
+/* =====================================================
+   END CAMPAIGN
+   ===================================================== */
+
+async function endCampaign(campaignId, campaignName) {
+
+  const confirmed = confirm(
+    `Are you sure you want to end "${campaignName}"?\n\n` +
+    `The campaign will no longer appear in active campaign lists.\n` +
+    `Existing campaign data will be preserved.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    const response = await fetch(
+      `/api/campaigns/${campaignId}/end`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to end campaign.');
+    }
+
+    await loadMyCampaigns();
+
+    alert('Campaign ended successfully.');
+
+  } catch (err) {
+    console.error('Error ending campaign:', err);
+    alert(err.message);
   }
 }
 
