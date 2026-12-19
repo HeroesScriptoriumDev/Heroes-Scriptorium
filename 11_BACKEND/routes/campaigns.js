@@ -76,7 +76,7 @@ router.get('/my', authenticateToken, async (req, res) => {
     cm.status
  FROM campaigns c
  JOIN campaign_members cm ON cm.campaign_id = c.id
- WHERE cm.user_id = $1 AND c.status != 'inactive',
+ WHERE cm.user_id = $1 AND c.status != 'inactive'`,
       [userId]
     );
 
@@ -105,7 +105,9 @@ router.get('/my-vtts', authenticateToken, async (req, res) => {
        FROM campaigns c
        JOIN campaign_members cm ON cm.campaign_id = c.id
        JOIN users u ON u.id = c.dm_user_id
-       WHERE cm.user_id = $1 AND cm.status = 'active'` AND c.status != 'inactive',
+       WHERE cm.user_id = $1 
+       AND cm.status = 'active' 
+       AND c.status != 'inactive'`,
       [userId]
     );
 
