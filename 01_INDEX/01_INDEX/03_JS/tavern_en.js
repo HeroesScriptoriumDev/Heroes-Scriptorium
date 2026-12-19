@@ -518,6 +518,10 @@ async function loadMyCampaigns() {
         <span class="campaign-card-role">${campaign.role.toUpperCase()}</span>
       `;
       card.appendChild(info);
+
+      const actions = document.createElement('div');
+      actions.className = 'campaign-card-actions';
+      card.appenChild(actions);
       /* DISPLAY CAMPAIGN JOIN CODE FOR DMs */
 
 if (campaign.role === 'dm' && campaign.campaign_code) {
@@ -552,7 +556,7 @@ if (campaign.role === 'dm' && campaign.campaign_code) {
     }
   };
 
-  card.appendChild(copyBtn);
+  actions.appendChild(copyBtn);
 }
 
       const actionBtn = document.createElement('button');
@@ -574,7 +578,7 @@ if (campaign.role === 'dm') {
   actionBtn.onclick = () => quitCampaign(campaign.id);
 }
 
-card.appendChild(actionBtn);
+actions.appendChild(actionBtn);
 
       listEl.appendChild(card);
     });
