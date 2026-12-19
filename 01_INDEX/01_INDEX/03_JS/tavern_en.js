@@ -28,48 +28,6 @@ const res = await fetch(this.BASE_URL + endpoint, {
   }
 };
 
-// ── Mock Data ─────────────────────────────────────────────────────────────
-const MOCK = {
-  upcomingSessions: [
-    { id:1, campaignName:'Ashes of Velthorne',  sessionType:'DM Session',     date: nextDateString(2), time:'19:00', status:'scheduled', playerCount:3, maxPlayers:4, thumbnailUrl:null },
-    { id:2, campaignName:'Crown of Black Salt',  sessionType:'Player Session', date: nextDateString(5), time:'20:00', status:'confirmed', playerCount:4, maxPlayers:5, thumbnailUrl:null },
-    { id:3, campaignName:'Shadows of Eryndor',   sessionType:'Player Session', date: nextDateString(6), time:'18:00', status:'scheduled', playerCount:2, maxPlayers:5, thumbnailUrl:null },
-  ],
-  campaigns: [
-    { id:1, name:'Ashes of Velthorne', role:'Player', level:4, playerCount:4, currentXP:2150, nextLevelXP:3200, badgeUrl:null, status:'active' },
-    { id:2, name:'Crown of Black Salt', role:'DM',   level:2, playerCount:5, currentXP:800,  nextLevelXP:1200, badgeUrl:null, status:'active' },
-  ],
-  downtimeActivities: [
-    { id:1, campaignName:'Ashes of Velthorne', activityName:'Research',  description:'Investigate the Ember Key.', daysRemaining:3, goldCost:10,  status:'available' },
-    { id:2, campaignName:'Ashes of Velthorne', activityName:'Training',  description:'Weapon proficiency practice.', daysRemaining:5, goldCost:25, status:'available' },
-    { id:3, campaignName:'Crown of Black Salt', activityName:'Crafting', description:'Brew a healing potion.',      daysRemaining:2, goldCost:50,  status:'in_progress' },
-  ],
-  friends: [
-    { id:1, displayName:'RogarStonefist',    status:'online',  location:'In Tavern', avatarUrl:null },
-    { id:2, displayName:'ThaliaMoonwhisper', status:'online',  location:'In VTT',    avatarUrl:null },
-    { id:3, displayName:'SpellBinder',       status:'online',  location:'Online',    avatarUrl:null },
-    { id:4, displayName:'VenomClaw',         status:'offline', location:'Offline',   avatarUrl:null },
-    { id:5, displayName:'IronVeil',          status:'away',    location:'Away',      avatarUrl:null },
-  ],
-  recentActivity: [
-    { id:1, actorName:'You',               actorSelf:true,  action:'scheduled', target:'"Ashes of Velthorne"', targetType:'session',     detail:'for May 25, 7:00 PM', timestamp: minutesAgo(120) },
-    { id:2, actorName:'ThaliaMoonwhisper', actorSelf:false, action:'joined',    target:'the party',            targetType:'party',        detail:null,                  timestamp: minutesAgo(300) },
-    { id:3, actorName:'You',               actorSelf:true,  action:'completed a downtime activity:', target:'Research', targetType:'downtime', detail:null,             timestamp: hoursAgo(26) },
-    { id:4, actorName:'RogarStonefist',    actorSelf:false, action:'posted:',   target:'"Looking for a Healer"', targetType:'forum',      detail:null,                  timestamp: hoursAgo(50) },
-    { id:5, actorName:'You',               actorSelf:true,  action:'earned the achievement:', target:'Storyteller', targetType:'achievement', detail:null,              timestamp: daysAgo(3) },
-  ],
-  upcomingEvents: [
-    { id:1, name:'Ashes of Velthorne',      type:'session',   date: nextDateString(2),  time:'19:00', subLabel:'DM Session' },
-    { id:2, name:'Crown of Black Salt',     type:'session',   date: nextDateString(5),  time:'20:00', subLabel:'Player Session' },
-    { id:3, name:'Shadows of Eryndor',      type:'session',   date: nextDateString(6),  time:'18:00', subLabel:'Player Session' },
-    { id:4, name:'Guild Council Meeting',   type:'guild',     date: nextDateString(4),  time:'20:00', subLabel:'Guild Event' },
-    { id:5, name:'Summer One-Shot Bracket', type:'community', date: nextDateString(10), time:'14:00', subLabel:'Community Event' },
-  ],
-};
-
-
-
-
 // ── Init ──────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
   await Promise.all([
