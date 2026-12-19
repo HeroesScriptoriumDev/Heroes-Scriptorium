@@ -518,6 +518,42 @@ async function loadMyCampaigns() {
         <span class="campaign-card-role">${campaign.role.toUpperCase()}</span>
       `;
       card.appendChild(info);
+      /* DISPLAY CAMPAIGN JOIN CODE FOR DMs */
+
+if (campaign.role === 'dm' && campaign.campaign_code) {
+
+  const codeText = document.createElement('div');
+
+  codeText.textContent = `Join Code: ${campaign.campaign_code}`;
+  codeText.style.color = '#f5ead0';
+  codeText.style.fontSize = '0.85rem';
+  codeText.style.marginTop = '6px';
+
+  info.appendChild(codeText);
+
+  const copyBtn = document.createElement('button');
+
+  copyBtn.className = 'quit-campaign-btn';
+  copyBtn.textContent = 'Copy Code';
+  copyBtn.type = 'button';
+
+  copyBtn.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(campaign.campaign_code);
+
+      copyBtn.textContent = 'Copied!';
+
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy Code';
+      }, 2000);
+
+    } catch (error) {
+      window.prompt('Copy your campaign code:', campaign.campaign_code);
+    }
+  };
+
+  card.appendChild(copyBtn);
+}
 
       if (campaign.role !== 'dm') {
         const quitBtn = document.createElement('button');
