@@ -491,122 +491,150 @@ async function joinCampaign() {
 }
 
 async function loadMyCampaigns() {
+
   const listEl = document.getElementById('my-campaigns-list');
+
   listEl.innerHTML = '<p class="loading-text">Loading...</p>';
 
   try {
+
     const response = await fetch('/api/campaigns/my', {
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+      headers: {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      }
     });
 
     const data = await response.json();
 
-    if (!response.ok || !data.campaigns || data.campaigns.length === 0) {
-      listEl.innerHTML = '<p class="empty-text">You are not part of any campaigns yet.</p>';
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to load campaigns.');
+    }
+
+    if (!data.campaigns || data.campaigns.length === 0) {
+      listEl.innerHTML =
+        '<p class="empty-text">You are not part of any campaigns yet.</p>';
       return;
     }
 
     listEl.innerHTML = '';
+
     data.campaigns.forEach(campaign => {
+
+      /* CAMPAIGN CARD */
+
       const card = document.createElement('div');
       card.className = 'campaign-card';
 
+      /* CAMPAIGN INFORMATION */
+
       const info = document.createElement('div');
       info.className = 'campaign-card-info';
+
       info.innerHTML = `
-        <span class="campaign-card-name">${campaign.campaign_name}</span>
-        <span class="campaign-card-role">${campaign.role.toUpperCase()}</span>
+        <span class="campaign-card-name">
+          ${esc(campaign.campaign_name)}
+        </span>
+        <span class="campaign-card-role">
+          ${esc(campaign.role.toUpperCase())}
+        </span>
       `;
+
       card.appendChild(info);
+
+      /* STACKED BUTTON CONTAINER */
 
       const actions = document.createElement('div');
       actions.className = 'campaign-card-actions';
-      card.appenChild(actions);
-      /* DISPLAY CAMPAIGN JOIN CODE FOR DMs */
 
-if (campaign.role === 'dm' && campaign.campaign_code) {
+      card.appendChild(actions);
 
-  const codeText = document.createElement('div');
+      /* DM CAMPAIGN CODE */
 
-  codeText.textContent = `Join Code: ${campaign.campaign_code}`;
-  codeText.style.color = '#f5ead0';
-  codeText.style.fontSize = '0.85rem';
-  codeText.style.marginTop = '6px';
+      if (campaign.role === 'dm' && campaign.campaign_code) {
 
-  info.appendChild(codeText);
+        const codeText = document.createElement('div');
 
-  const copyBtn = document.createElement('button');
+        codeText.textContent =
+          `Join Code: ${campaign.campaign_code}`;
 
-  copyBtn.className = 'quit-campaign-btn';
-  copyBtn.textContent = 'Copy Code';
-  copyBtn.type = 'button';
+        codeText.style.color = '#f5ead0';
+        codeText.style.fontSize = '0.85rem';
+        codeText.style.marginTop = '6px';
 
-  copyBtn.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(campaign.campaign_code);
+        info.appendChild(codeText);
 
-      copyBtn.textContent = 'Copied!';
+        /* COPY CODE BUTTON */
 
-      setTimeout(() => {
+        const copyBtn = document.createElement('button');
+
+        copyBtn.type = 'button';
+        copyBtn.className = 'quit-campaign-btn';
         copyBtn.textContent = 'Copy Code';
-      }, 2000);
 
-    } catch (error) {
-      window.prompt('Copy your campaign code:', campaign.campaign_code);
-    }
-  };
+        copyBtn.onclick = async () => {
 
-  actions.appendChild(copyBtn);
-}
+          try {
+
+            await navigator.clipboard.writeText(
+              campaign.campaign_code
+            );
+
+            copyBtn.textContent = 'Copied!';
+
+            setTimeout(() => {
+              copyBtn.textContent = 'Copy Code';
+            }, 2000);
+
+          } catch (error) {
+
+            window.prompt(
+              'Copy your campaign code:',
+              campaign.campaign_code
+            );
+
+          }
+        };
+
+        actions.appendChild(copyBtn);
+      }
+
+      /* ROLE-DEPENDENT CAMPAIGN ACTION */
 
       const actionBtn = document.createElement('button');
 
-actionBtn.type = 'button';
-actionBtn.className = 'quit-campaign-btn';
+      actionBtn.type = 'button';
+      actionBtn.className = 'quit-campaign-btn';
 
-if (campaign.role === 'dm') {
-  actionBtn.textContent = 'End Campaign';
+      if (campaign.role === 'dm') {
 
-  actionBtn.onclick = () => endCampaign(
-    campaign.id,
-    campaign.campaign_name
-  );
+        actionBtn.textContent = 'End Campaign';
 
-} else {
-  actionBtn.textContent = 'Leave Campaign';
+        actionBtn.onclick = () => endCampaign(
+          campaign.id,
+          campaign.campaign_name
+        );
 
-  actionBtn.onclick = () => quitCampaign(campaign.id);
-}
+      } else {
 
-actions.appendChild(actionBtn);
+        actionBtn.textContent = 'Leave Campaign';
+
+        actionBtn.onclick = () => quitCampaign(campaign.id);
+
+      }
+
+      actions.appendChild(actionBtn);
 
       listEl.appendChild(card);
-    });
-  } catch (err) {
-    console.error(err);
-    listEl.innerHTML = '<p class="empty-text">Failed to load campaigns.</p>';
-  }
-}
 
-async function quitCampaign(campaignId) {
-  if (!confirm('Are you sure you want to leave this campaign?')) return;
-
-  try {
-    const response = await fetch(`/api/campaigns/${campaignId}/leave`, {
-      method: 'DELETE',
-      headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
     });
 
-    const data = await response.json();
-
-    if (response.ok) {
-      loadMyCampaigns();
-    } else {
-      alert(data.error || 'Failed to leave campaign.');
-    }
   } catch (err) {
-    console.error(err);
-    alert('Something went wrong.');
+
+    console.error('CAMPAIGN LOAD ERROR:', err);
+
+    listEl.innerHTML =
+      '<p class="empty-text">Failed to load campaigns.</p>';
+
   }
 }
 
