@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Campaign Creator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Uncial+Antiqua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../02_CSS/create_en.css" />
+  </head>
+  <body>
+<nav id="top-nav">
+  <button class="nav-btn active" onclick="void(0)">Home</button>
+  <button class="nav-btn" onclick="void(0)">Player</button>
+  <div class="nav-center-logo">Heroes Scriptorium</div>
+  <div class="nav-right-btns">
+    <button class="nav-btn" onclick="void(0)">Profile</button>
+    <button class="nav-btn" onclick="void(0)">Settings</button>
+    <div class="nav-user-pill">
+      <div class="nav-avatar">AV</div>
+      <div>
+        <div class="nav-user-name">Aric Veylorn</div>
+        <div class="nav-user-role">Dungeon Master</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="step-bar">
+  <button class="step-btn active" data-step="1" onclick="goToStep(1)"><span class="step-num">1</span><span class="step-label-text">Overview</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="2" onclick="goToStep(2)"><span class="step-num">2</span><span class="step-label-text">Experience</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="3" onclick="goToStep(3)"><span class="step-num">3</span><span class="step-label-text">Rules</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="4" onclick="goToStep(4)"><span class="step-num">4</span><span class="step-label-text">Social</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="5" onclick="goToStep(5)"><span class="step-num">5</span><span class="step-label-text">Safety</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="6" onclick="goToStep(6)"><span class="step-num">6</span><span class="step-label-text">DM Style</span></button>
+  <div class="step-divider"></div>
+  <button class="step-btn" data-step="7" onclick="goToStep(7)"><span class="step-num">7</span><span class="step-label-text">Review</span></button>
+</div>
+
+<div id="app-body">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-icon">📜</div>
+      <div class="sidebar-header-title">Create Campaign</div>
+      <div class="sidebar-header-sub">Set expectations. Find the right players.</div>
+    </div>
+    <nav id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="help-badge">?</div>
+      <div>
+        <div class="help-title">Need Help?</div>
+        <a href="#" class="help-link">View examples</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main id="main-content">
+
+    <!-- STEP 1: OVERVIEW -->
+    <section class="wizard-section active" id="step-1">
+      <div class="section-header">
+        <h1 class="section-title">Campaign Overview</h1>
+        <p class="section-desc">The foundation of your campaign. What are you creating?</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">⚔ Identity</div>
+        <div class="form-block">
+          <label class="form-label">Campaign Name <span class="required">*</span></label>
+          <input type="text" class="form-input large" id="campaign-name" placeholder="e.g. Shadows of Eryndor" maxlength="60" oninput="updateCharCount('campaign-name','campaign-name-count',60); updatePreview()">
+          <div class="char-count" id="campaign-name-count">0 / 60</div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Campaign Description</label>
+          <textarea class="form-textarea" id="campaign-desc" placeholder="A brief description for prospective players. What's the elevator pitch?" maxlength="500" rows="4" oninput="updateCharCount('campaign-desc','desc-count',500); updatePreview()"></textarea>
+          <div class="char-count" id="desc-count">0 / 500</div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🎲 System & Format</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Game System <span class="required">*</span></label>
+            <select class="form-select" id="game-system" onchange="updatePreview()">
+              <option value="">Select system…</option>
+              <option value="dnd5e">D&D 5e / One D&D</option>
+              <option value="dnd35">D&D 3.5e</option>
+              <option value="pf2e">Pathfinder 2e</option>
+              <option value="pf1e">Pathfinder 1e</option>
+              <option value="call">Call of Cthulhu</option>
+              <option value="sw">Savage Worlds</option>
+              <option value="custom">Custom / Homebrew</option>
+            </select>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Campaign Length</label>
+            <select class="form-select" id="campaign-length" onchange="updatePreview()">
+              <option value="">Select…</option>
+              <option value="oneshot">One-Shot</option>
+              <option value="short">Short (1–10 sessions)</option>
+              <option value="medium">Medium (10–30 sessions)</option>
+              <option value="long">Long-term (30+ sessions)</option>
+              <option value="open">Open-ended</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Session Frequency</label>
+            <select class="form-select" id="session-freq" onchange="updatePreview()">
+              <option value="">Select…</option>
+              <option value="weekly">Weekly</option>
+              <option value="biweekly">Bi-weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="irregular">Irregular</option>
+            </select>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Play Format</label>
+            <select class="form-select" id="play-format" onchange="updatePreview()">
+              <option value="">Select…</option>
+              <option value="online-vtt">Online (VTT)</option>
+              <option value="online-video">Online (Video + ToM)</option>
+              <option value="in-person">In-Person</option>
+              <option value="hybrid">Hybrid</option>
+              <option value="pbp">Play by Post</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Players Wanted</label>
+            <div class="number-stepper">
+              <button class="stepper-btn" onclick="stepNum('players-min',-1)">−</button>
+              <input type="number" class="stepper-input" id="players-min" value="3" min="1" max="10" onchange="updatePreview()">
+              <span class="stepper-sep">to</span>
+              <input type="number" class="stepper-input" id="players-max" value="5" min="1" max="10" onchange="updatePreview()">
+              <button class="stepper-btn" onclick="stepNum('players-max',1)">+</button>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Starting Level</label>
+            <div class="number-stepper">
+              <button class="stepper-btn" onclick="stepNum('starting-level',-1)">−</button>
+              <input type="number" class="stepper-input" id="starting-level" value="1" min="1" max="20" onchange="updatePreview()">
+              <button class="stepper-btn" onclick="stepNum('starting-level',1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🎭 Tone & Genre</div>
+        <div class="form-block">
+          <label class="form-label">Tone Tags</label>
+          <div class="tag-picker" id="tone-tags">
+            <div class="tag-option" onclick="toggleTag(this)">Heroic Fantasy</div>
+            <div class="tag-option" onclick="toggleTag(this)">Dark Fantasy</div>
+            <div class="tag-option" onclick="toggleTag(this)">Political Intrigue</div>
+            <div class="tag-option" onclick="toggleTag(this)">Horror</div>
+            <div class="tag-option" onclick="toggleTag(this)">Exploration</div>
+            <div class="tag-option" onclick="toggleTag(this)">Mystery</div>
+            <div class="tag-option" onclick="toggleTag(this)">Roleplay Heavy</div>
+            <div class="tag-option" onclick="toggleTag(this)">Combat Heavy</div>
+            <div class="tag-option" onclick="toggleTag(this)">Sandbox</div>
+            <div class="tag-option" onclick="toggleTag(this)">Narrative</div>
+            <div class="tag-option" onclick="toggleTag(this)">Humorous</div>
+            <div class="tag-option" onclick="toggleTag(this)">Gritty Realism</div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">What Players Can Expect</label>
+          <div class="tag-picker" id="expect-tags">
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Meaningful Choices</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Character Development</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">World Building</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Epic Set Pieces</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Moral Dilemmas</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Player Agency</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">Rich Lore</div>
+            <div class="tag-option" onclick="toggleTag(this); updatePreview()">NPC Relationships</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: EXPERIENCE -->
+    <section class="wizard-section" id="step-2">
+      <div class="section-header">
+        <h1 class="section-title">Experience &amp; Progression</h1>
+        <p class="section-desc">How characters grow and advance in your game.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">⭐ Leveling System</div>
+        <div class="form-block">
+          <label class="form-label">Experience Type</label>
+          <div class="radio-card-group" id="xp-type">
+            <div class="radio-card selected" onclick="selectRC(this,'xp-type')">
+              <div class="radio-card-icon">🏆</div>
+              <div class="radio-card-title">Milestone</div>
+              <div class="radio-card-desc">Level up after story events</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'xp-type')">
+              <div class="radio-card-icon">⭐</div>
+              <div class="radio-card-title">XP Points</div>
+              <div class="radio-card-desc">Track experience points</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'xp-type')">
+              <div class="radio-card-icon">⚡</div>
+              <div class="radio-card-title">Hybrid</div>
+              <div class="radio-card-desc">XP + Milestone combined</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Milestone Style</label>
+          <div class="radio-card-group" id="milestone-style">
+            <div class="radio-card selected" onclick="selectRC(this,'milestone-style')">
+              <div class="radio-card-title">Story Milestones</div>
+              <div class="radio-card-desc">Level up after major story events.</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'milestone-style')">
+              <div class="radio-card-title">Quest Milestones</div>
+              <div class="radio-card-desc">Level up after completing quests.</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'milestone-style')">
+              <div class="radio-card-title">Arc Milestones</div>
+              <div class="radio-card-desc">Level up after story arcs.</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Level-Up Details <span class="optional">(Optional)</span></label>
+          <textarea class="form-textarea" id="levelup-details" placeholder="Describe how and when characters will level up…" maxlength="300" rows="3" oninput="updateCharCount('levelup-details','levelup-count',300)"></textarea>
+          <div class="char-count" id="levelup-count">0 / 300</div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">✦ Campaign Milestones</div>
+        <p class="form-hint" style="margin-bottom:10px;">Major milestones players can expect</p>
+        <div class="milestone-list" id="milestone-list">
+          <div class="milestone-item"><span class="milestone-num">1</span><span class="milestone-icon">✦</span><input type="text" class="milestone-input" placeholder="Escape the starting situation / survive the inciting event"></div>
+          <div class="milestone-item"><span class="milestone-num">2</span><span class="milestone-icon">✦</span><input type="text" class="milestone-input" placeholder="Complete a major quest or story arc"></div>
+          <div class="milestone-item"><span class="milestone-num">3</span><span class="milestone-icon">✦</span><input type="text" class="milestone-input" placeholder="Achieve a personal character goal"></div>
+          <div class="milestone-item"><span class="milestone-num">4</span><span class="milestone-icon">✦</span><input type="text" class="milestone-input" placeholder="Reach a new region or uncover a major secret"></div>
+        </div>
+        <button class="btn-add-row" onclick="addMilestone()">+ Add Milestone</button>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">📈 Advancement Options</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Level Cap</label>
+            <div class="chip-group" id="level-cap">
+              <div class="chip selected" onclick="selectChip(this,'level-cap')">None</div>
+              <div class="chip" onclick="selectChip(this,'level-cap')">20</div>
+              <div class="chip" onclick="selectChip(this,'level-cap')">15</div>
+              <div class="chip" onclick="selectChip(this,'level-cap')">10</div>
+              <div class="chip" onclick="selectChip(this,'level-cap')">Other</div>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Additional Progression</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> Feats at certain levels</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Inspiration</label>
+              <label class="checkbox-item"><input type="checkbox"> Renown / Reputation</label>
+              <label class="checkbox-item"><input type="checkbox"> Custom system</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: RULES -->
+    <section class="wizard-section" id="step-3">
+      <div class="section-header">
+        <h1 class="section-title">Rules &amp; Mechanics</h1>
+        <p class="section-desc">Define the rule set and mechanical expectations.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">📜 Rule Strictness</div>
+        <div class="form-block">
+          <div class="radio-card-group" id="rule-strictness">
+            <div class="radio-card" onclick="selectRC(this,'rule-strictness'); updatePreview()">
+              <div class="radio-card-title">RAW</div>
+              <div class="radio-card-desc">Rules as Written — by the book</div>
+            </div>
+            <div class="radio-card selected" onclick="selectRC(this,'rule-strictness'); updatePreview()">
+              <div class="radio-card-title">Balanced</div>
+              <div class="radio-card-desc">Mostly RAW with common sense rulings</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'rule-strictness'); updatePreview()">
+              <div class="radio-card-title">Loose</div>
+              <div class="radio-card-desc">Story over rules, flexible rulings</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">⚙ Allowed Content</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Homebrew Content</label>
+            <div class="chip-group" id="homebrew">
+              <div class="chip" onclick="selectChip(this,'homebrew'); updatePreview()">None</div>
+              <div class="chip selected" onclick="selectChip(this,'homebrew'); updatePreview()">Light</div>
+              <div class="chip" onclick="selectChip(this,'homebrew'); updatePreview()">Moderate</div>
+              <div class="chip" onclick="selectChip(this,'homebrew'); updatePreview()">Heavy</div>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Allowed Sources</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> All Official Books</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Feats Allowed</label>
+              <label class="checkbox-item"><input type="checkbox"> UA / Playtest</label>
+              <label class="checkbox-item"><input type="checkbox"> Third-Party</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">⚔ Combat Rules</div>
+        <div class="form-block">
+          <div class="checkbox-group grid-2">
+            <label class="checkbox-item"><input type="checkbox" checked> Bonus Actions</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Flanking</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Crits on 20</label>
+            <label class="checkbox-item"><input type="checkbox"> Morale Rules</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Death Saves</label>
+            <label class="checkbox-item"><input type="checkbox"> Lingering Injuries</label>
+            <label class="checkbox-item"><input type="checkbox"> Massive Damage</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Opportunity Attacks</label>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Rest Rules</label>
+            <div class="chip-group" id="rest-rules">
+              <div class="chip selected" onclick="selectChip(this,'rest-rules')">Standard</div>
+              <div class="chip" onclick="selectChip(this,'rest-rules')">Gritty</div>
+              <div class="chip" onclick="selectChip(this,'rest-rules')">Heroic</div>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">PvP</label>
+            <div class="chip-group" id="pvp">
+              <div class="chip selected" onclick="selectChip(this,'pvp'); updatePreview()">Disallowed</div>
+              <div class="chip" onclick="selectChip(this,'pvp'); updatePreview()">Consensual</div>
+              <div class="chip" onclick="selectChip(this,'pvp'); updatePreview()">Allowed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">💎 Items & Downtime</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Crafting &amp; Downtime</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> Downtime Activities</label>
+              <label class="checkbox-item"><input type="checkbox"> Item Crafting</label>
+              <label class="checkbox-item"><input type="checkbox"> Spell Scribing</label>
+              <label class="checkbox-item"><input type="checkbox"> Research Rules</label>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Magic Items</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> Attunement Required</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Identify Rules</label>
+              <label class="checkbox-item"><input type="checkbox"> No Abuse Allowed</label>
+              <label class="checkbox-item"><input type="checkbox"> Custom Magic Items</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 4: SOCIAL -->
+    <section class="wizard-section" id="step-4">
+      <div class="section-header">
+        <h1 class="section-title">Social &amp; Table Rules</h1>
+        <p class="section-desc">Player behavior, table etiquette, and communication expectations.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">👥 Table Policy</div>
+        <div class="form-block">
+          <label class="form-label">Age Requirement</label>
+          <div class="chip-group" id="age-req">
+            <div class="chip" onclick="selectChip(this,'age-req')">Any Age</div>
+            <div class="chip selected" onclick="selectChip(this,'age-req')">18+</div>
+            <div class="chip" onclick="selectChip(this,'age-req')">16+</div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Attendance Policy</label>
+          <div class="radio-card-group" id="attendance">
+            <div class="radio-card" onclick="selectRC(this,'attendance')">
+              <div class="radio-card-title">Strict</div>
+              <div class="radio-card-desc">Must attend or give advance notice</div>
+            </div>
+            <div class="radio-card selected" onclick="selectRC(this,'attendance')">
+              <div class="radio-card-title">Flexible</div>
+              <div class="radio-card-desc">Life happens — communicate when you can't make it</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'attendance')">
+              <div class="radio-card-title">Drop-in</div>
+              <div class="radio-card-desc">Come when you can, no pressure</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">📱 Technology & Communication</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Table Technology</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox"> Phones Allowed</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Phones Mindful Only</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Notes Encouraged</label>
+              <label class="checkbox-item"><input type="checkbox"> Recording Allowed</label>
+              <label class="checkbox-item"><input type="checkbox"> Streaming Allowed</label>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Communication</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> Discuss concerns w/ DM</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Session Zero Required</label>
+              <label class="checkbox-item"><input type="checkbox"> Anonymous Feedback</label>
+              <label class="checkbox-item"><input type="checkbox" checked> X-Card in use</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Player Expectations <span class="optional">(Optional)</span></label>
+          <textarea class="form-textarea" id="player-expectations" placeholder="What do you expect from your players? Backstories, engagement level, conflict handling…" maxlength="400" rows="4" oninput="updateCharCount('player-expectations','expect-count',400)"></textarea>
+          <div class="char-count" id="expect-count">0 / 400</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: SAFETY -->
+    <section class="wizard-section" id="step-5">
+      <div class="section-header">
+        <h1 class="section-title">Themes &amp; Safety</h1>
+        <p class="section-desc">Content guidelines, boundaries, and safety tools for your table.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🔴 Content Rating</div>
+        <div class="form-block">
+          <div class="radio-card-group" id="content-rating">
+            <div class="radio-card" onclick="selectRC(this,'content-rating')">
+              <div class="radio-card-icon">🟢</div>
+              <div class="radio-card-title">Family Friendly</div>
+              <div class="radio-card-desc">All ages, light themes</div>
+            </div>
+            <div class="radio-card selected" onclick="selectRC(this,'content-rating')">
+              <div class="radio-card-icon">🟡</div>
+              <div class="radio-card-title">Teen</div>
+              <div class="radio-card-desc">Moderate themes, some dark content</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'content-rating')">
+              <div class="radio-card-icon">🔴</div>
+              <div class="radio-card-title">Mature</div>
+              <div class="radio-card-desc">Adult themes, explicit content possible</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🛡 Inclusivity & Safety Tools</div>
+        <div class="form-block">
+          <div class="checkbox-group grid-2">
+            <label class="checkbox-item"><input type="checkbox" checked> LGBTQ+ Friendly</label>
+            <label class="checkbox-item"><input type="checkbox" checked> No Racism / Hate Themes</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Safety Tools Used</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Lines & Veils Discussed</label>
+            <label class="checkbox-item"><input type="checkbox" checked> Session 0 Required</label>
+            <label class="checkbox-item"><input type="checkbox" checked> X-Card in play</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🎭 Themes Present</div>
+        <div class="form-block">
+          <div class="tag-picker" id="themes-present">
+            <div class="tag-option active" onclick="toggleTag(this)">Violence</div>
+            <div class="tag-option" onclick="toggleTag(this)">Death</div>
+            <div class="tag-option" onclick="toggleTag(this)">War</div>
+            <div class="tag-option active" onclick="toggleTag(this)">Political Conflict</div>
+            <div class="tag-option" onclick="toggleTag(this)">Religion</div>
+            <div class="tag-option" onclick="toggleTag(this)">Corruption</div>
+            <div class="tag-option" onclick="toggleTag(this)">Horror Elements</div>
+            <div class="tag-option" onclick="toggleTag(this)">Moral Ambiguity</div>
+            <div class="tag-option" onclick="toggleTag(this)">Romance</div>
+            <div class="tag-option" onclick="toggleTag(this)">Mental Health</div>
+          </div>
+        </div>
+        <div class="form-row-2" style="margin-top:14px;">
+          <div class="form-block">
+            <label class="form-label">Hard Lines (Always Off)</label>
+            <textarea class="form-textarea" id="hard-lines" placeholder="Topics that will never appear in this campaign…" maxlength="400" rows="3" oninput="updateCharCount('hard-lines','lines-count',400)"></textarea>
+            <div class="char-count" id="lines-count">0 / 400</div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">Veils (Off-Screen Only)</label>
+            <textarea class="form-textarea" id="veils" placeholder="Topics that may be alluded to but not depicted…" maxlength="400" rows="3" oninput="updateCharCount('veils','veils-count',400)"></textarea>
+            <div class="char-count" id="veils-count">0 / 400</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 6: DM STYLE -->
+    <section class="wizard-section" id="step-6">
+      <div class="section-header">
+        <h1 class="section-title">DM Style &amp; Philosophy</h1>
+        <p class="section-desc">Your approach to storytelling and running the game.</p>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🎲 Narrative Focus</div>
+        <div class="form-block">
+          <div class="radio-card-group" id="narrative-focus">
+            <div class="radio-card selected" onclick="selectRC(this,'narrative-focus')">
+              <div class="radio-card-title">Narrative Focused</div>
+              <div class="radio-card-desc">Story and character first</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'narrative-focus')">
+              <div class="radio-card-title">Balanced</div>
+              <div class="radio-card-desc">Equal story and mechanics</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'narrative-focus')">
+              <div class="radio-card-title">Mechanics First</div>
+              <div class="radio-card-desc">Tactical and rules-driven</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">👑 Authority Style</div>
+        <div class="form-block">
+          <div class="radio-card-group" id="dm-authority">
+            <div class="radio-card" onclick="selectRC(this,'dm-authority')">
+              <div class="radio-card-title">Collaborative</div>
+              <div class="radio-card-desc">Players help shape the world</div>
+            </div>
+            <div class="radio-card selected" onclick="selectRC(this,'dm-authority')">
+              <div class="radio-card-title">Guided</div>
+              <div class="radio-card-desc">DM steers, players respond</div>
+            </div>
+            <div class="radio-card" onclick="selectRC(this,'dm-authority')">
+              <div class="radio-card-title">Auteur</div>
+              <div class="radio-card-desc">DM's world, players are guests</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-panel">
+        <div class="panel-title">🌍 World & Setting</div>
+        <div class="form-row-2">
+          <div class="form-block">
+            <label class="form-label">Preparation Level</label>
+            <div class="chip-group" id="prep-level">
+              <div class="chip" onclick="selectChip(this,'prep-level')">Heavy Prep</div>
+              <div class="chip selected" onclick="selectChip(this,'prep-level')">Moderate</div>
+              <div class="chip" onclick="selectChip(this,'prep-level')">Improv Heavy</div>
+              <div class="chip" onclick="selectChip(this,'prep-level')">Published Module</div>
+            </div>
+          </div>
+          <div class="form-block">
+            <label class="form-label">World Features</label>
+            <div class="checkbox-group">
+              <label class="checkbox-item"><input type="checkbox" checked> Original Setting</label>
+              <label class="checkbox-item"><input type="checkbox" checked> Living World</label>
+              <label class="checkbox-item"><input type="checkbox"> Factions & Politics</label>
+              <label class="checkbox-item"><input type="checkbox" checked> NPCs with Agendas</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">DM Philosophy <span class="optional">(Optional)</span></label>
+          <textarea class="form-textarea" id="dm-philosophy" placeholder="Tell prospective players about your approach. What kind of DM are you?" maxlength="500" rows="4" oninput="updateCharCount('dm-philosophy','philosophy-count',500)"></textarea>
+          <div class="char-count" id="philosophy-count">0 / 500</div>
+        </div>
+        <div class="form-block">
+          <label class="form-label">Final Notes <span class="optional">(Optional)</span></label>
+          <textarea class="form-textarea" id="final-notes" placeholder="Anything else prospective players should know?" maxlength="300" rows="3" oninput="updateCharCount('final-notes','final-notes-count',300)"></textarea>
+          <div class="char-count" id="final-notes-count">0 / 300</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 7: REVIEW -->
+    <section class="wizard-section" id="step-7">
+      <div class="section-header">
+        <h1 class="section-title">Review &amp; Publish</h1>
+        <p class="section-desc">Review your campaign settings before publishing.</p>
+      </div>
+
+      <div class="review-grid" id="review-grid"></div>
+
+      <div class="publish-block">
+        <div class="publish-completion">
+          <div class="completion-ring">
+            <svg viewBox="0 0 60 60" class="ring-svg">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#c0392b"/>
+                  <stop offset="100%" stop-color="#c9a84c"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="30" cy="30" r="24"/>
+              <circle class="ring-fill" id="completion-ring-fill" cx="30" cy="30" r="24"/>
+            </svg>
+            <div class="ring-label" id="completion-pct">0%</div>
+          </div>
+          <div>
+            <div class="publish-title">Almost there!</div>
+            <div class="publish-sub">Complete all sections to publish your campaign.</div>
+          </div>
+        </div>
+        <button class="btn-publish" onclick="publishCampaign()">🚀 Review &amp; Publish Campaign</button>
+        <div class="save-note">Last saved: <span id="last-saved">Not yet saved</span></div>
+      </div>
+
+      <!-- All Categories -->
+      <div class="all-categories">
+        <div class="all-cat-header">
+          <h2 class="all-cat-title">All Categories Overview</h2>
+          <p class="all-cat-sub">Review all your campaign settings at a glance.</p>
+        </div>
+        <div class="all-cat-grid" id="all-cat-grid"></div>
+        <div class="all-cat-actions">
+          <button class="btn-publish" onclick="publishCampaign()">Save &amp; Continue to Review</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAV BUTTONS -->
+    <div class="wizard-nav-bar">
+      <button class="btn-nav btn-prev" id="btn-prev" onclick="prevStep()" style="visibility:hidden">← Previous</button>
+      <div class="step-indicator" id="step-indicator">Step 1 of 7</div>
+      <button class="btn-nav btn-next" id="btn-next" onclick="nextStep()">Next →</button>
+    </div>
+
+  </main>
+
+  <!-- ── RIGHT PREVIEW ── -->
+  <aside id="preview-panel">
+    <div class="preview-hero">
+      <div class="preview-hero-icon">🏰</div>
+      <div class="preview-hero-gradient"></div>
+    </div>
+    <div class="preview-body">
+      <div class="preview-name" id="preview-name">Campaign Name</div>
+      <div class="preview-tags-row">
+        <span class="preview-tag" id="preview-system">—</span>
+        <span class="preview-tag" id="preview-length">—</span>
+      </div>
+      <div class="preview-tags-row">
+        <span class="preview-tag secondary" id="preview-freq">—</span>
+        <span class="preview-tag secondary" id="preview-format">—</span>
+      </div>
+      <div class="preview-sep-label">About</div>
+      <p class="preview-desc" id="preview-desc">Your campaign description will appear here.</p>
+      <a href="#" class="preview-read-more">Read more ›</a>
+      <div class="preview-sep-label">What Players Can Expect</div>
+      <div class="preview-expect-tags" id="preview-expect-tags"></div>
+      <div class="preview-sep-label">Table Snapshot</div>
+      <div class="snapshot">
+        <div class="snap-row"><span class="snap-icon">⭐</span><span class="snap-label">Experience:</span><span class="snap-val" id="snap-xp">Milestone</span></div>
+        <div class="snap-row"><span class="snap-icon">⚔</span><span class="snap-label">PvP:</span><span class="snap-val" id="snap-pvp">Disallowed</span></div>
+        <div class="snap-row"><span class="snap-icon">🏠</span><span class="snap-label">Homebrew:</span><span class="snap-val" id="snap-hw">Light</span></div>
+        <div class="snap-row"><span class="snap-icon">🎭</span><span class="snap-label">Tone:</span><span class="snap-val" id="snap-tone">—</span></div>
+        <div class="snap-row"><span class="snap-icon">📖</span><span class="snap-label">Rules:</span><span class="snap-val" id="snap-rules">Balanced</span></div>
+        <div class="snap-row"><span class="snap-icon">👥</span><span class="snap-label">Accepting:</span><span class="snap-val" id="snap-players">3–5 Players</span></div>
+      </div>
+      <div class="preview-sep-label">Safety &amp; Inclusivity</div>
+      <div class="safety-rows">
+        <div class="safety-row"><span class="safety-dot green"></span>LGBTQ+ Friendly</div>
+        <div class="safety-row"><span class="safety-dot green"></span>No Racism / Hate Themes</div>
+        <div class="safety-row"><span class="safety-dot green"></span>Safety Tools Used</div>
+      </div>
+      <button class="btn-view-full" onclick="alert('Full preview — wire to your publish flow')">View Full Details</button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <div class="status-left">
+    <div class="status-online"><div class="online-dot"></div>Online</div>
+    <span>✉</span>
+    <span>🔔</span>
+  </div>
+  <div id="status-center" style="font-size:0.62rem;color:var(--text-3);">No upcoming sessions scheduled.</div>
+  <div class="status-right">
+    <button class="btn-ghost-sm" onclick="saveDraft()" style="background:transparent;border:1px solid rgba(201,168,76,0.2);border-radius:3px;color:var(--text-3);font-size:0.62rem;padding:2px 10px;font-family:'Cinzel',serif;letter-spacing:0.05em;cursor:pointer;">Save Draft</button>
+    <button class="btn-launch-vtt">⚔ Launch VTT</button>
+  </div>
+</div>
+
+<div id="save-toast">✓ Draft Saved</div>
+  </body>
+  <script src="../03_JS/create_en.js"></script>
+</html>
