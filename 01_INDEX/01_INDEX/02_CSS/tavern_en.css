@@ -1369,7 +1369,7 @@ body:has(#forge[open]) {
   gap: 12px;
 }
 
-.campagin-card-info {
+.campaign-card-info {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
