@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calendar &amp; Schedule | Heroes Scriptorium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../02_CSS/calendar_en.css">
+  <script defer src="../03_JS/schedule-client.js"></script>
+  <script defer src="../03_JS/calendar_en.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="tavern_en.html">Heroes Scriptorium</a>
+  <nav><a class="btn" href="tavern_en.html">← Return to Tavern</a></nav>
+</header>
+<main class="page">
+  <div class="heading">
+    <div><h1>Calendar &amp; Schedule</h1><p id="timezone"></p></div>
+    <button class="btn primary" id="create" disabled>+ Schedule Session</button>
+  </div>
+  <p id="message" role="status" aria-live="polite"></p>
+  <div class="layout">
+    <aside class="panel sidebar">
+      <h2>Your campaigns</h2>
+      <div id="campaigns" class="campaigns"></div>
+      <hr>
+      <h2>Upcoming sessions</h2>
+      <div id="upcoming"></div>
+    </aside>
+    <section class="panel calendar" aria-label="Monthly calendar">
+      <div class="toolbar">
+        <div class="month-controls">
+          <button class="btn icon" id="prev" aria-label="Previous month">‹</button>
+          <h2 id="month"></h2>
+          <button class="btn icon" id="next" aria-label="Next month">›</button>
+        </div>
+        <button id="today" class="btn">Today</button>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div id="grid" class="month-grid"></div>
+      <div class="legend"><span class="key dm">DM session</span><span class="key player">Player session</span><span class="key oneshot">One-shot</span><span class="key roleplay">Roleplay</span><span class="key cancelled">Cancelled</span></div>
+    </section>
+    <aside class="panel details">
+      <h2 id="detail-title">Selected day</h2>
+      <div id="details"></div>
+    </aside>
+  </div>
+</main>
+<dialog id="editor">
+  <form id="session-form">
+    <header class="dialog-header"><h2 id="editor-title">Schedule Session</h2><button class="btn icon" type="button" id="close" aria-label="Close">×</button></header>
+    <label>Campaign<select id="campaign" required></select></label>
+    <label>Session title<input id="title" maxlength="120" required placeholder="The next adventure"></label>
+    <label>Event type<select id="kind"><option value="session">Campaign session</option><option value="oneshot">One-shot</option><option value="roleplay">Roleplay</option><option value="other">Other campaign event</option></select></label>
+    <div class="form-row">
+      <label>Start (your local time)<input id="starts" type="datetime-local" required></label>
+      <label>End (your local time)<input id="ends" type="datetime-local" required></label>
+    </div>
+    <label>Session notes / location<textarea id="description" maxlength="4000" rows="4" placeholder="What should your party know?"></textarea></label>
+    <p id="editor-note">All active members of this campaign will see this event on their calendar.</p>
+    <p id="editor-error" role="alert"></p>
+    <div class="form-actions"><button type="button" class="btn" id="dismiss">Cancel</button><button type="submit" class="btn primary" id="save">Publish Session</button></div>
+  </form>
+</dialog>
+</body>
+</html>
