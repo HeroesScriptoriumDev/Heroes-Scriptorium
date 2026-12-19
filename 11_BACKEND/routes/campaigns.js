@@ -276,4 +276,46 @@ router.get('/:id/my-characters', authenticateToken, async (req, res) => {
   }
 });
 
+router.patch('/:id/end', authenticateToken, async (req, res) => {
+  const campaignId = req.params.id;
+  const userId = req.user.id;
+
+  if (!/^[1-9]\d{0,9}$/.test(campaignId) ||
+      Number(campaignId) > 2147483647) {
+    return res.status(400).json({
+      error: 'Invalid campaign ID.'
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE campaigns
+       SET status = 'inactive'
+       WHERE id = $1
+         AND dm_user_id = $2
+         AND status != 'inactive'
+       RETURNING id, campaign_name`,
+      [campaignId, userId]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({
+        error: 'Campaign not found, already ended, or you are not its DM.'
+      });
+    }
+
+    res.json({
+      message: 'Campaign ended successfully.',
+      campaign: result.rows[0]
+    });
+
+  } catch (err) {
+    console.error('Error ending campaign:', err);
+
+    res.status(500).json({
+      error: 'Failed to end campaign.'
+    });
+  }
+});
+
 module.exports = router;
