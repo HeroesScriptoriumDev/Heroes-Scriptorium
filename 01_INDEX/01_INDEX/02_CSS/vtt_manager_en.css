@@ -929,6 +929,7 @@ body.mode-dm {
     grid-auto-rows: auto;
     height: auto;
   }
+}
 
 .return-tavern-btn {
     display: block;
