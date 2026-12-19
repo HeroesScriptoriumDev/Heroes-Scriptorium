@@ -3,6 +3,8 @@ const router = express.Router();
 const pool = require('../db'); 
 const authenticateToken = require('../middleware/authMiddleware'); 
 
+router.use(require('./campaign-create'));
+
 // POST /api/campaigns/join
 router.post('/join', authenticateToken, async (req, res) => {
   const { campaign_code } = req.body;
@@ -59,10 +61,19 @@ router.get('/my', authenticateToken, async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT c.id, c.campaign_name, c.campaign_code, cm.role, cm.status
-       FROM campaigns c
-       JOIN campaign_members cm ON cm.campaign_id = c.id
-       WHERE cm.user_id = $1`,
+      `SELECT
+    c.id,
+    c.campaign_name,
+    CASE
+      WHEN cm.role = 'dm' AND c.dm_user_id = $1
+      THEN c.campaign_code
+      ELSE NULL
+    END AS campaign_code,
+    cm.role,
+    cm.status
+ FROM campaigns c
+ JOIN campaign_members cm ON cm.campaign_id = c.id
+ WHERE cm.user_id = $1`,
       [userId]
     );
 
