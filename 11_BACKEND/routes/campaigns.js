@@ -73,7 +73,7 @@ router.get('/my', authenticateToken, async (req, res) => {
     cm.status
  FROM campaigns c
  JOIN campaign_members cm ON cm.campaign_id = c.id
- WHERE cm.user_id = $1`,
+ WHERE cm.user_id = $1 AND c.status != 'inactive',
       [userId]
     );
 
