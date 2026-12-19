@@ -28,18 +28,6 @@ const res = await fetch(this.BASE_URL + endpoint, {
   }
 };
 
-// ── Init ──────────────────────────────────────────────────────────────────
-document.addEventListener('DOMContentLoaded', async () => {
-  await Promise.all([
-    loadUpcomingSessions(),
-    loadEnrolledCampaigns(),
-    loadAvailableDowntimeActivities(),
-    loadOnlineFriends(),
-    loadRecentActivity(),
-    loadUpcomingEvents(),
-  ]);
-});
-
 // ── 1. Upcoming Sessions ──────────────────────────────────────────────────
 async function loadUpcomingSessions() {
   const container = document.querySelector('.upcoming-session-information');
