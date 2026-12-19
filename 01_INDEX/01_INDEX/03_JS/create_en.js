@@ -328,3 +328,185 @@ window.addEventListener("keydown", e => {
   if (e.altKey && e.key==="ArrowRight") nextStep();
   if (e.altKey && e.key==="ArrowLeft")  prevStep();
 });
+
+(() => {
+  'use strict';
+  window.loadMyCampaigns = async function(){
+    const list=document.getElementById('my-campaigns-list');
+    if(!list)return;
+    list.textContent='Loading…';
+    try {
+      const response=await fetch('/api/campaigns/my',{headers:{Authorization:'Bearer '+localStorage.getItem('token')}});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||'Unable to load campaigns.');
+      list.replaceChildren();
+      if(!data.campaigns?.length){list.textContent='You are not part of any campaigns yet.';return;}
+      for(const campaign of data.campaigns){
+        const card=document.createElement('div');card.className='campaign-card';
+        const info=document.createElement('div');info.className='campaign-card-info';
+        const name=document.createElement('span');name.className='campaign-card-name';name.textContent=campaign.campaign_name;
+        const role=document.createElement('span');role.className='campaign-card-role';role.textContent=String(campaign.role).toUpperCase();
+        info.append(name,role);
+        if(campaign.role==='dm'&&campaign.campaign_code){
+          const code=document.createElement('span');code.style.color='#f5ead0';code.style.fontSize='0.85rem';code.textContent='Join code: '+campaign.campaign_code;info.append(code);
+        }
+        card.append(info);
+        if(campaign.role==='dm'&&campaign.campaign_code){
+          const copy=document.createElement('button');copy.type='button';copy.className='quit-campaign-btn';copy.textContent='Copy code';
+          copy.onclick=async()=>{try{await navigator.clipboard.writeText(campaign.campaign_code);copy.textContent='Copied!';}catch{window.prompt('Copy this join code:',campaign.campaign_code);}};
+          card.append(copy);
+        } else if(campaign.role!=='dm'){
+          const quit=document.createElement('button');quit.type='button';quit.className='quit-campaign-btn';quit.textContent='Leave';quit.onclick=()=>window.quitCampaign(campaign.id);card.append(quit);
+        }
+        list.append(card);
+      }
+    } catch(err){list.textContent=err.message||'Failed to load campaigns.';}
+  };
+  document.addEventListener('DOMContentLoaded',()=>{
+    const forge=document.getElementById('forge'),frame=document.getElementById('campaign-creator');
+    if(!forge||!frame)return;
+    let created=false;
+    window.addEventListener('message',event=>{
+      if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='hs-campaign-created')return;
+      created=true;window.loadMyCampaigns();
+    });
+    forge.addEventListener('close',()=>{
+      if(created){created=false;frame.src=frame.getAttribute('src');}
+    });
+  });
+})();
+
+(() => {
+  'use strict';
+  let busy=false, published=false;
+  const $=id=>document.getElementById(id);
+  const val=id=>$(id)?.value ?? '';
+  const draftKey='hs_cc_draft';
+  const retryKey='hs_cc_publish_retry';
+  const buttons=()=>[...document.querySelectorAll('button.btn-publish,#btn-next')];
+  function settings() {
+    // Persist actual choices, rather than the hard-coded review card summaries.
+    const sections=[...document.querySelectorAll('.wizard-section')].filter(s=>s.id!=='step-7').map(s=>({
+      id:s.id,
+      fields:[...s.querySelectorAll('input,textarea,select')].map((el,index)=>({
+        id:el.id||null,index,kind:el.classList.contains('milestone-input')?'milestone':el.type,
+        label:el.closest('label')?.textContent.trim()||el.closest('.form-block')?.querySelector('.form-label')?.textContent.trim()||null,
+        value:el.type==='checkbox'||el.type==='radio'?el.checked:el.value
+      })),
+      choices:[...s.querySelectorAll('.radio-card,.chip,.tag-option')].map((el,index)=>({
+        index,group:el.parentElement.id||null,
+        label:(el.querySelector('.radio-card-title')||el).textContent.trim(),
+        selected:el.classList.contains('selected')||el.classList.contains('active')
+      }))
+    }));
+    return {schema_version:1,name:val('campaign-name').trim(),system:val('game-system'),
+      length:val('campaign-length'),freq:val('session-freq'),format:val('play-format'),desc:val('campaign-desc'),
+      pMin:Number(val('players-min')),pMax:Number(val('players-max')),level:Number(val('starting-level')),sections};
+  }
+  function feedback(message,kind='error') {
+    let node=$('hs-publish-result');
+    if(!node){
+      node=document.createElement('div');node.id='hs-publish-result';
+      node.setAttribute('role','status');node.setAttribute('aria-live','polite');
+      Object.assign(node.style,{margin:'18px auto',padding:'18px',maxWidth:'680px',background:'#1a1208',border:'1px solid #a9803b',borderRadius:'8px',color:'#f5ead0',textAlign:'center'});
+      const target=document.querySelector('#step-7 .publish-block')||$('step-7');
+      target.append(node);
+    }
+    node.replaceChildren();
+    const p=document.createElement('p');p.textContent=message;p.style.color=kind==='error'?'#ffc0a9':'#f5ead0';node.append(p);
+    return node;
+  }
+  function requestId(data,token) {
+    // Retain the request ID across a reload or network error for identical input.
+    // Scope by a SHA-like public account identifier from JWT payload; never use it as authorization.
+    let account='session';
+    try {account=String(JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).user.id);}catch{}
+    const payload=JSON.stringify(data);
+    let prior;try{prior=JSON.parse(sessionStorage.getItem(retryKey)||'null');}catch{}
+    if(prior?.payload===payload && prior.account===account) return prior.id;
+    const id=crypto.randomUUID();
+    try{sessionStorage.setItem(retryKey,JSON.stringify({id,payload,account}));}catch{}
+    return id;
+  }
+  const originalSave=window.saveDraft;
+  window.saveDraft=function(){
+    if(published||busy)return;
+    originalSave?.();
+    try {
+      const draft=JSON.parse(localStorage.getItem(draftKey)||'{}');
+      draft.fullSettings=settings();
+      localStorage.setItem(draftKey,JSON.stringify(draft));
+    } catch {}
+  };
+  function restoreFullDraft(){
+    try {
+      const full=JSON.parse(localStorage.getItem(draftKey)||'{}').fullSettings;
+      if(!full?.sections)return;
+      for(const section of full.sections){
+        const node=$(section.id);if(!node)continue;
+        if(section.id==='step-2') {
+          const list=$('milestone-list');
+          // The only anonymous non-checkbox inputs here are the milestone text fields.
+          const entries=section.fields.filter(f=>f.kind==='milestone');
+          if(list)while(list.querySelectorAll('.milestone-input').length<entries.length && list.querySelectorAll('.milestone-input').length<100)window.addMilestone?.();
+        }
+        const fields=[...node.querySelectorAll('input,textarea,select')];
+        for(const item of section.fields){
+          const el=item.id?$(item.id):fields[item.index];if(!el || !node.contains(el))continue;
+          if(el.type==='checkbox'||el.type==='radio')el.checked=Boolean(item.value);
+          else el.value=item.value;
+        }
+        const choices=[...node.querySelectorAll('.radio-card,.chip,.tag-option')];
+        for(const choice of section.choices){
+          const el=choices[choice.index];if(!el)continue;
+          el.classList.toggle(el.classList.contains('tag-option')?'active':'selected',Boolean(choice.selected));
+        }
+      }
+      window.updatePreview?.();
+    }catch{}
+  }
+  function finish(campaign) {
+    published=true;
+    try {localStorage.removeItem(draftKey);sessionStorage.removeItem(retryKey);}catch{}
+    buttons().forEach(b=>b.disabled=true);
+    const box=feedback('Campaign saved successfully. Share this join code with your players.','success');
+    const name=document.createElement('h3');name.textContent=campaign.name;name.style.color='#e8c870';
+    const code=document.createElement('input');code.value=campaign.campaign_code;code.readOnly=true;code.setAttribute('aria-label','Campaign join code');
+    Object.assign(code.style,{display:'block',margin:'14px auto',width:'min(100%,260px)',padding:'12px',textAlign:'center',letterSpacing:'.18em',fontSize:'1.4rem',color:'#f5ead0',background:'#110d08',border:'1px solid #d4a84b'});
+    const copy=document.createElement('button');copy.type='button';copy.className='btn-nav';copy.textContent='Copy Join Code';
+    copy.onclick=async()=>{try{await navigator.clipboard.writeText(code.value);copy.textContent='Copied!';}catch{code.focus();code.select();copy.textContent='Select and copy the code';}};
+    const done=document.createElement('button');done.type='button';done.className='btn-nav';done.textContent='Return to Tavern';done.style.marginLeft='8px';
+    done.onclick=()=>{if(window.parent!==window){try{window.parent.closeCampaignCreator();return;}catch{}}location.href='tavern_en.html';};
+    box.append(name,code,copy,done);
+    try {if(window.parent!==window)window.parent.postMessage({type:'hs-campaign-created'},location.origin);}catch{}
+    box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  window.publishCampaign=async function(){
+    if(busy||published)return;
+    const data=settings();
+    const fail=message=>{window.goToStep?.(7);feedback(message).scrollIntoView({block:'nearest'});};
+    if(!data.name||data.name.length>60)return fail('Enter a campaign name (1–60 characters).');
+    if(!data.system)return fail('Select a game system in Overview.');
+    if(![data.pMin,data.pMax].every(n=>Number.isInteger(n)&&n>=1&&n<=10)||data.pMin>data.pMax)return fail('Select a valid minimum and maximum player count.');
+    if(!Number.isInteger(data.level)||data.level<1||data.level>20)return fail('Select a starting level from 1–20.');
+    const token=localStorage.getItem('token');if(!token)return fail('Sign in before publishing a campaign.');
+    window.saveDraft();
+    busy=true;buttons().forEach(b=>b.disabled=true);feedback('Saving your campaign…','success');
+    try {
+      const response=await fetch('/api/campaigns/create',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({name:data.name,settings:data,request_id:requestId(data,token)})});
+      const body=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(body.error||'Unable to publish. Please try again.');
+      if(!body.campaign?.campaign_code||!body.campaign?.id)throw new Error('Unexpected response. Retry to retrieve your campaign.');
+      finish(body.campaign);
+    } catch(err) {fail(err.message||'Unable to save. Try again.');}
+    finally {busy=false;if(!published)buttons().forEach(b=>b.disabled=false);}
+  };
+  const originalNext=window.nextStep;
+  window.nextStep=function(){if(window.State?.currentStep===7 || (typeof State!=='undefined' && State.currentStep===7))return window.publishCampaign();return originalNext?.();};
+  document.addEventListener('DOMContentLoaded',()=>{
+    restoreFullDraft();
+    // The original button says Save & Continue to Review but is already on Review.
+    const duplicate=document.querySelector('#step-7 .all-cat-actions .btn-publish');
+    if(duplicate)duplicate.textContent='Publish Campaign';
+  });
+})();
