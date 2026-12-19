@@ -16,9 +16,12 @@ router.post('/join', authenticateToken, async (req, res) => {
 
   try {
     const campaignResult = await pool.query(
-      'SELECT id, campaign_name, dm_user_id FROM campaigns WHERE campaign_code = $1',
-      [campaign_code.trim().toUpperCase()]
-    );
+  `SELECT id, campaign_name, dm_user_id
+   FROM campaigns
+   WHERE campaign_code = $1
+     AND status != 'inactive'`,
+  [campaign_code.trim().toUpperCase()]
+);
 
     if (campaignResult.rows.length === 0) {
       return res.status(404).json({ error: 'Invalid campaign code.' });
@@ -102,7 +105,7 @@ router.get('/my-vtts', authenticateToken, async (req, res) => {
        FROM campaigns c
        JOIN campaign_members cm ON cm.campaign_id = c.id
        JOIN users u ON u.id = c.dm_user_id
-       WHERE cm.user_id = $1 AND cm.status = 'active'`,
+       WHERE cm.user_id = $1 AND cm.status = 'active'` AND c.status != 'inactive',
       [userId]
     );
 
