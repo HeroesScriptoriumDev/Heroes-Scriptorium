@@ -1364,3 +1364,27 @@ body.mode-dm-home {
 body:has(#forge[open]) {
     overflow: hidden;
 }
+
+.campaign-card {
+  gap: 12px;
+}
+
+.campagin-card-info {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.campaign-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  width: 135px;
+}
+
+.campaign-card-actions .quit-campaign-btn {
+  width: 100%;
+  white-space: nowrap;
+  text-align: center;
+}
