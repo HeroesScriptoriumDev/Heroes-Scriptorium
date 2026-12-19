@@ -4,6 +4,7 @@ const pool = require('../db');
 const authenticateToken = require('../middleware/authMiddleware'); 
 
 router.use(require('./campaign-create'));
+router.use(require('./schedule'));
 
 // POST /api/campaigns/join
 router.post('/join', authenticateToken, async (req, res) => {
