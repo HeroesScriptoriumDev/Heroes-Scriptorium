@@ -1,4 +1,4 @@
-
+const DM_PAGE_ENAMED = false;
 
 const tooltip =
   document.getElementById("tooltip");
@@ -181,6 +181,15 @@ function navigate(destination){
        ===================================================== */
 
     case "player":
+
+      if(!DM_PAGE_ENABLED){
+        tooltip.style.left = "";
+        tooltip.style.top = "";
+        tooltip.style.transform = "";
+        showTemporaryMessage("DM tools are temporarily unavailable.");
+        break;
+      }
+      
       localStorage.setItem("mode", "dm");
       window.location.href = "dm_home_en.html";
     break;
