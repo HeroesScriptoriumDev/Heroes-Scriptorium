@@ -210,3 +210,9 @@ html, body {
 .tooltip.visible {
   opacity: 1;
 }
+
+
+#player-switch-btn {
+  cursor: not-allowed;
+}
+
