@@ -268,3 +268,16 @@
     setInterval(()=>{if(!document.hidden)refreshSocial(true);},30000);
   }
 })();
+
+const returnSource = new URLSearchParams(window.location.search).get("from");
+function returnToPreviousPage() {
+   window.location.href = returnSource === "profile" ? "profile_en.html" : "tavern_en.html";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+   const returnBtn = document.getElementById("returnBtn");
+
+   if (returnBtn) {
+      returnBtn.textContent = returnSource === "profile" ? "← Return to Profile" : "← Return to Tavern";
+   }
+});
