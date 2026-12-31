@@ -282,3 +282,223 @@ async function fetchCharacterCount() {
     profileCharacterCount.textContent = "0";
   }
 }
+
+/* =====================================================
+   PROFILE — UPCOMING SESSIONS
+   ===================================================== */
+
+async function loadProfileSessions() {
+  const container = document.getElementById("sessionsList");
+  if (!container) return;
+
+  try {
+    const events = await HSSchedule.upcoming();
+
+    if (!events.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <div class="empty-title">No Upcoming Sessions</div>
+          <div class="empty-desc">
+            Your scheduled sessions will appear here.
+          </div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = events.slice(0, 3).map(session => {
+      const date = new Date(session.starts_at);
+
+      return `
+        <div class="session-row">
+
+          <div class="session-date-block">
+            <div class="session-month">
+              ${date.toLocaleDateString(undefined, {
+                month: "short"
+              })}
+            </div>
+
+            <div class="session-day">
+              ${date.getDate()}
+            </div>
+          </div>
+
+          <div class="session-info">
+            <div class="session-name">
+              ${profileEscape(session.campaign_name)}
+            </div>
+
+            <div class="session-type">
+              ${profileEscape(session.title)}
+            </div>
+
+            <div class="session-type">
+              ${profileEscape(HSSchedule.typeLabel(session))}
+            </div>
+          </div>
+
+          <div class="session-time">
+            ${profileEscape(
+              HSSchedule.displayTime(session.starts_at)
+            )}
+          </div>
+
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Profile sessions:", error);
+
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-title">Unable to load sessions</div>
+      </div>`;
+  }
+}
+
+/* =====================================================
+   PROFILE — RECENT ACTIVITY
+   ===================================================== */
+
+async function loadProfileActivity() {
+  const container = document.getElementById("activityList");
+  if (!container) return;
+
+  try {
+    const result = await HSSchedule.request("/tavern-activity");
+
+    if (!result.activity.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🕐</div>
+          <div class="empty-title">No Recent Activity</div>
+          <div class="empty-desc">
+            Your campaign activity will appear here.
+          </div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = result.activity.slice(0, 5).map(item => {
+
+      const icons = {
+        session: "📅",
+        campaign: "🏰",
+        character: "⚔️",
+        friend: "👥",
+        achievement: "🏆"
+      };
+
+      const icon = icons[item.type] || "📜";
+
+      return `
+        <div class="activity-row">
+
+          <div class="activity-icon">
+            ${icon}
+          </div>
+
+          <div class="activity-text">
+            <strong>${profileEscape(item.actor)}</strong>
+
+            ${profileEscape(item.action)}
+
+            <strong>
+              ${profileEscape(item.target)}
+            </strong>
+
+            ${item.type === "session"
+              ? `<div class="session-type">
+                  ${profileEscape(item.campaign_name)} ·
+                  ${profileEscape(
+                    HSSchedule.displayDate(item.starts_at)
+                  )} ·
+                  ${profileEscape(
+                    HSSchedule.displayTime(item.starts_at)
+                  )}
+                </div>`
+              : ""}
+          </div>
+
+          <div class="activity-time">
+            ${profileTimeAgo(item.happened_at)}
+          </div>
+
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Profile activity:", error);
+
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-title">Unable to load activity</div>
+      </div>`;
+  }
+}
+
+/* =====================================================
+   PROFILE — LIVE DATA HELPERS
+   ===================================================== */
+
+function profileEscape(value) {
+  const element = document.createElement("div");
+  element.textContent = String(value ?? "");
+  return element.innerHTML;
+}
+
+function profileTimeAgo(date) {
+  const timestamp = new Date(date).getTime();
+
+  if (!Number.isFinite(timestamp)) return "—";
+
+  const seconds = Math.max(
+    0,
+    Math.floor((Date.now() - timestamp) / 1000)
+  );
+
+  if (seconds < 60) return "Just now";
+
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+/* =====================================================
+   PROFILE — LIVE REFRESH
+   ===================================================== */
+
+let profileLiveBusy = false;
+
+async function refreshProfileLive() {
+  if (profileLiveBusy || document.hidden) return;
+
+  profileLiveBusy = true;
+
+  try {
+    await Promise.allSettled([
+      loadProfileSessions(),
+      loadProfileActivity()
+    ]);
+  } finally {
+    profileLiveBusy = false;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  refreshProfileLive();
+
+  setInterval(refreshProfileLive, 30000);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    refreshProfileLive();
+  }
+});
