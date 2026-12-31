@@ -237,7 +237,6 @@ function populateProfile(user) {
     : "—";
 
   profileReputation.textContent   = user.reputation ?? "0";
-  profileCampaignCount.textContent = user.campaign_count ?? "0";
   profileFriendCount.textContent  = user.friend_count ?? "0";
   profileForumPostCount.textContent = user.forum_post_count ?? "0";
   
@@ -439,6 +438,88 @@ async function loadProfileActivity() {
 }
 
 /* =====================================================
+   PROFILE — ACTIVE CAMPAIGNS
+   ===================================================== */
+
+async function loadProfileCampaigns() {
+  const container = document.getElementById("campaignsList");
+  const countEl = document.getElementById("profileCampaignCount");
+
+  if (!container) return;
+
+  try {
+    const result = await HSSchedule.request("/my-vtts");
+
+    if (!Array.isArray(result.vtts)) {
+      throw new Error("Invalid campaign response.");
+    }
+
+    const campaigns = result.vtts;
+
+    if (countEl) {
+      countEl.textContent = campaigns.length;
+    }
+
+    if (!campaigns.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">📖</div>
+          <div class="empty-title">No Active Campaigns</div>
+          <div class="empty-desc">
+            Your campaigns will appear here.
+          </div>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = campaigns.map(campaign => {
+
+      const isDM = campaign.sessionType === "dm";
+      const role = isDM ? "Dungeon Master" : "Player";
+
+      return `
+        <div class="campaign-row">
+
+          <div class="campaign-thumb">
+            ${isDM ? "👑" : "🛡️"}
+          </div>
+
+          <div class="campaign-info">
+
+            <div class="campaign-name"
+                 title="${profileEscape(
+                   campaign.name
+                 ).replace(/"/g, "&quot;")}">
+              ${profileEscape(campaign.name)}
+            </div>
+
+            <div class="campaign-meta">
+              ${role}
+            </div>
+
+            <div class="campaign-meta">
+              ${profileEscape(campaign.playersCurrent ?? "—")}
+              members
+            </div>
+
+          </div>
+
+        </div>`;
+    }).join("");
+
+  } catch (error) {
+    console.error("Profile campaigns:", error);
+
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-title">
+          Unable to load campaigns
+        </div>
+      </div>`;
+  }
+}
+
+/* =====================================================
    PROFILE — LIVE DATA HELPERS
    ===================================================== */
 
@@ -484,7 +565,8 @@ async function refreshProfileLive() {
   try {
     await Promise.allSettled([
       loadProfileSessions(),
-      loadProfileActivity()
+      loadProfileActivity(),
+      loadProfileCampaigns()
     ]);
   } finally {
     profileLiveBusy = false;
