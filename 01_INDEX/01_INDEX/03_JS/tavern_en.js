@@ -313,7 +313,7 @@ function navigate(destination) {
       break;
 
     case "messages":
-      window.location.href = "messages_en.html";
+      window.location.href = "messages_en.html?from=tavern";
       break;
 
     case "party":
