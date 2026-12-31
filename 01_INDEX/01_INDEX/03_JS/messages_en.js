@@ -281,7 +281,13 @@ $("desktopDetailsToggle")?.addEventListener("click", () =>
 
 const returnSource = new URLSearchParams(window.location.search).get("from");
 function returnToPreviousPage() {
-   window.location.href = returnSource === "profile" ? "profile_en.html" : "tavern_en.html";
+  const source = new URLSearchParams(
+    window.location.search
+  ).get("from");
+
+  window.location.href = source === "profile"
+    ? "profile_en.html"
+    : "tavern_en.html";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
