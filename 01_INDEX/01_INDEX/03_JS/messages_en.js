@@ -259,7 +259,17 @@
   $("refresh").addEventListener("click",()=>{if(threadViews.has(state.view))refreshThreads();else if(state.view==="discover")discover();else refreshSocial();});
   $("navToggle").addEventListener("click",()=>{const open=$("command").classList.toggle("nav-open");$("navToggle").setAttribute("aria-expanded",String(open));});
   $("listToggle").addEventListener("click",()=>{mobileList();$("command").classList.remove("nav-open");});
-  $("detailsToggle").addEventListener("click",()=>setDetails(!$("command").classList.contains("details-open")));$("closeDetails").addEventListener("click",()=>setDetails(false));$("desktopDetailsToggle").addEventListener("click",()=>setDetails($("command").classList.contains("details-hidden")));
+  $("detailsToggle")?.addEventListener("click", () =>
+  setDetails(!$("command").classList.contains("details-open"))
+);
+
+$("closeDetails")?.addEventListener("click", () =>
+  setDetails(false)
+);
+
+$("desktopDetailsToggle")?.addEventListener("click", () =>
+  setDetails($("command").classList.contains("details-hidden"))
+);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("command").classList.remove("nav-open");$("navToggle").setAttribute("aria-expanded","false");setDetails(false);}});
   if(!token){$("notice").hidden=false;$("notice").textContent="Sign in to Heroes Scriptorium to load your messages and friends.";empty($("items"),"No authenticated session.");}
   else{refreshThreads();refreshSocial(true);loadCampaigns();
