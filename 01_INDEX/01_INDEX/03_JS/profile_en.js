@@ -379,7 +379,7 @@ async function loadProfileActivity() {
       return;
     }
 
-    container.innerHTML = result.activity.slice(0, 5).map(item => {
+    container.innerHTML = result.activity.slice(0, 3).map(item => {
 
       const icons = {
         session: "📅",
