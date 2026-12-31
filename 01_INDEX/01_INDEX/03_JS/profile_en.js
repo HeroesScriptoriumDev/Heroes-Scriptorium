@@ -71,6 +71,15 @@ function navigate(destination) {
       break;
     default:
       console.warn("Unknown destination:", destination);
+     case "messages":
+        window.location.href = "messages_en.html";
+        break;
+     case "friends":
+        openFriendsModal();
+        break;
+     case "search":
+        openSearchModal();
+        break;
   }
 }
 
