@@ -577,7 +577,21 @@ body.mode-dm {
    15. ACTIVE CAMPAIGNS
    ========================================================= */
 
-.campaigns-list { display: flex; flex-direction: column; gap: 10px; }
+.campaigns-list {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+   gap: 12px;
+   align-items: start;
+}
+
+.campaigns-list > .empty-state {
+   grid-column: 1 / -1;
+}
+
+.campaigns-list > .campaign-row {
+   min-width: 0;
+   cursor: default;
+}
 
 .campaign-row {
   display: flex;
